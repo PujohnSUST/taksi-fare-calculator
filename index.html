@@ -62,7 +62,7 @@ const S={fi:{sub:"Hintalaskuri",lP:"Noutopaikka",lD:"Määränpää",lDa:"Päiv�
  foot:"Matka ja aika Google Mapsista (liikenne huomioitu). Hinnat sisältävät ALV 13,5 %. Hinta on arvio; taksamittari ratkaisee lopullisen hinnan.",
  st:"Google API -avain",sh:"Liitä Google Maps -avain (Places API New, Routes API, Geocoding API). Se tallennetaan vain tähän laitteeseen.",cancel:"Peruuta",save:"Tallenna",
  nokey:"Lisää ensin Google API -avain (⚙).",fail:"Reittiä ei löytynyt.",searching:"Haetaan…",noresults:"Ei tuloksia.",neterr:"Verkkovirhe – tarkista yhteys ja API-avain.",locating:"📍 Haetaan sijaintia…",locDenied:"Sijainti estetty. Salli sijainti selaimen asetuksista tälle sivulle.",locUnavail:"Sijaintia ei saatu. Kokeile ulkona tai kirjoita osoite.",locTimeout:"Sijainnin haku aikakatkaistiin. Yritä uudelleen.",locInsecure:"Sijainti toimii vain https-osoitteessa (ei tiedostona).",test:"Testaa avain",pick:"Valitse osoite ehdotuksista.",
- msg:(a,b,km,m,p)=>`Dasro Taksi hinta-arvio\n${a} → ${b}\n${km} km, noin ${m} min\nHinta: ${p}${CFG.vatIncluded?" (sis. ALV)":""}`},
+ msg:(a,b,km,m,p)=>`Dasro Taksi hinta-arvio\n${a} → ${b}\n${km} km, noin ${m}\nHinta: ${p}${CFG.vatIncluded?" (sis. ALV)":""}`},
 en:{sub:"Price calculator",lP:"Pick-up",lD:"Destination",lDa:"Date",lTi:"Time",lTa:"Tariff",auto:"Auto",sDay:"Day €4.70",sNight:"Night/wknd €7.80",tHint:"Day = Mon–Fri 6–18. Auto picks the tariff from the current time.",gps:"📍 Use my location",ph:"Type an address…",
  tDay:"Day · Mon–Fri 6–18 · starting fee €4.70",tNight:"Night / weekend · starting fee €7.80",
  total:"Price (incl. 13.5% VAT)",dist:"Distance",time:"Time",start:"Starting fee",km:"Kilometres",min:"Minutes",adj:"Minimum fare adjustment",vat:"of which VAT 13.5%",
@@ -70,7 +70,7 @@ en:{sub:"Price calculator",lP:"Pick-up",lD:"Destination",lDa:"Date",lTi:"Time",l
  foot:"Distance and time from Google Maps (traffic included). Prices include 13.5% VAT. The price is an estimate; the taximeter decides the final fare.",
  st:"Google API key",sh:"Paste your Google Maps key (Places API New, Routes API, Geocoding API). It is stored only on this device.",cancel:"Cancel",save:"Save",
  nokey:"Add your Google API key first (⚙).",fail:"Route not found.",searching:"Searching…",noresults:"No results.",neterr:"Network error – check connection and API key.",locating:"📍 Locating…",locDenied:"Location blocked. Allow location for this site in your browser settings.",locUnavail:"Could not get location. Try outdoors or type the address.",locTimeout:"Location timed out. Try again.",locInsecure:"Location only works on an https address (not as a local file).",test:"Test key",pick:"Pick an address from the suggestions.",
- msg:(a,b,km,m,p)=>`Dasro Taksi price estimate\n${a} → ${b}\n${km} km, about ${m} min\nPrice: ${p}${CFG.vatIncluded?" (incl. VAT)":""}`}};
+ msg:(a,b,km,m,p)=>`Dasro Taksi price estimate\n${a} → ${b}\n${km} km, about ${m}\nPrice: ${p}${CFG.vatIncluded?" (incl. VAT)":""}`}};
 let L="fi",KEY="",HERE=null,P=null,D=null,manual=false,out=null;
 try{KEY=localStorage.getItem("gk")||""}catch(e){}
 const $=id=>document.getElementById(id),t=k=>S[L][k];
@@ -135,12 +135,18 @@ $("gps").onclick=()=>{
  if(!window.isSecureContext)return err(t("locInsecure"));
  if(!navigator.geolocation)return err(t("locUnavail"));
  $("err").textContent="";$("gps").textContent=t("locating");
- navigator.geolocation.getCurrentPosition(async p=>{
+ const ok=async p=>{
   const lat=p.coords.latitude,lon=p.coords.longitude;let name=lat.toFixed(5)+", "+lon.toFixed(5);
   HERE={lat,lon};
   if(KEY)try{const r=await fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lon}&language=${L}&key=${KEY}`);const j=await r.json();if(j.results?.[0])name=j.results[0].formatted_address}catch(e){}
   $("pick").value=name;P={lat,lon,name};done();calc();
- },e=>{done();err(e.code===1?t("locDenied"):e.code===3?t("locTimeout"):t("locUnavail"))},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+ };
+ const fail=e=>{done();err((e.code===1?t("locDenied"):e.code===3?t("locTimeout"):t("locUnavail"))+(e.message?" ("+e.message+")":""))};
+ /* try precise GPS first; desktops have no GPS, so retry with network location */
+ navigator.geolocation.getCurrentPosition(ok,e=>{
+  if(e.code===1)return fail(e);
+  navigator.geolocation.getCurrentPosition(ok,fail,{enableHighAccuracy:false,timeout:20000,maximumAge:300000});
+ },{enableHighAccuracy:true,timeout:8000,maximumAge:30000});
 };
 $("dtest").onclick=async()=>{
  const k=$("key").value.trim(),o=$("tr");o.innerHTML="";
@@ -179,13 +185,13 @@ function draw(){
  if(!out){el.innerHTML=`<div class="empty">${t("empty")}</div>`;return}
  const start=$("tariff").value==="day"?CFG.startDay:CFG.startNight,kmC=out.km*CFG.perKm,mnC=out.min*CFG.perMin;
  let sum=start+kmC+mnC,adj=0;if(sum<CFG.minFare){adj=CFG.minFare-sum;sum=CFG.minFare}
- const vat=sum*CFG.vat/(1+CFG.vat),km=out.km.toFixed(1).replace(".",L==="fi"?",":"."),m=Math.round(out.min);
+ const vat=sum*CFG.vat/(1+CFG.vat),km=out.km.toFixed(1).replace(".",L==="fi"?",":"."),m=Math.round(out.min),dur=m>=60?Math.floor(m/60)+" h "+(m%60)+" min":m+" min";
  const mapsUrl="https://www.google.com/maps/dir/?api=1&travelmode=driving&origin="+encodeURIComponent(P.pid||P.lat?P.name:"")+"&destination="+encodeURIComponent(D.name)+(P.pid?"&origin_place_id="+P.pid:"")+(D.pid?"&destination_place_id="+D.pid:"");
  el.innerHTML=`<div class="tot"><span>${t("total")}</span><b>${eur(sum)}</b></div>
- <div class="kpi"><div><small>${t("dist")}</small><b>${km} km</b></div><div><small>${t("time")}</small><b>${m} min</b></div></div>
+ <div class="kpi"><div><small>${t("dist")}</small><b>${km} km</b></div><div><small>${t("time")}</small><b>${dur}</b></div></div>
  <div class="rows"><div><span>${t("start")}</span><span>${eur(start)}</span></div><div><span>${t("km")} ${km} × ${eur(CFG.perKm)}</span><span>${eur(kmC)}</span></div><div><span>${t("min")} ${m} × ${eur(CFG.perMin)}</span><span>${eur(mnC)}</span></div>${adj>0?`<div><span>${t("adj")}</span><span>${eur(adj)}</span></div>`:""}${CFG.vatIncluded?`<div><span>${t("vat")}</span><span>${eur(vat)}</span></div>`:""}</div>
  <div class="acts"><a target="_blank" rel="noopener" href="${esc(mapsUrl)}">${t("maps")}</a><button id="cp">${t("copy")}</button></div>`;
- $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(t("msg")(P.name,D.name,km,m,eur(sum)));$("cp").textContent=t("copied")}catch(e){}};
+ $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(t("msg")(P.name,D.name,km,dur,eur(sum)));$("cp").textContent=t("copied")}catch(e){}};
 }
 autoTariff();texts();if(!KEY)$("set").click();
 </script>
