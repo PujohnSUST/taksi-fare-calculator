@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Dasro Taksi – Hintalaskuri / Price calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--y:#FFC400;--yd:#E5A800;--yl:#FFF8DC;--ink:#14161B;--mut:#6B7280;--bg:#F7F6F1;--line:#E9E8E1}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:500 16px Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--ink);color:#fff;padding-top:env(safe-area-inset-top)}
+.bar{max-width:640px;margin:auto;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+.logo{font:700 18px Sora;display:flex;align-items:center;gap:10px}.logo i{width:34px;height:34px;border-radius:10px;background:var(--y);display:grid;place-items:center;font-style:normal;color:var(--ink)}
+.logo small{display:block;font:700 9px Manrope;letter-spacing:2px;color:var(--y);text-transform:uppercase}
+.hb{display:flex;gap:8px}.hb button{background:#262A32;color:#fff;border:0;border-radius:99px;padding:8px 13px;font:700 12px Manrope;cursor:pointer}
+main{max-width:640px;margin:auto;padding:18px 18px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 10px 28px rgba(20,20,10,.05)}
+.g{display:grid;gap:14px;grid-template-columns:1fr 1fr}.f{display:flex;flex-direction:column;gap:6px;position:relative;min-width:0}.w{grid-column:1/-1}
+label{font-size:12.5px;font-weight:700;color:#3A3E47}
+input,select{font:500 16px Manrope;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#FCFCFA;width:100%;outline:none;appearance:none;-webkit-appearance:none}
+input:focus,select:focus{border-color:var(--y);background:#fff;box-shadow:0 0 0 4px rgba(255,196,0,.22)}
+.ac{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:12px;margin-top:4px;box-shadow:0 16px 40px rgba(0,0,0,.15);z-index:10;overflow:hidden;display:none}
+.ac div{padding:12px 14px;font-size:14px;cursor:pointer;border-bottom:1px solid var(--line)}.ac div:hover{background:var(--yl)}.ac div:last-child{border:0}
+.loc{align-self:flex-start;border:0;background:var(--yl);color:#7A5A00;border-radius:99px;padding:6px 12px;font:700 12px Manrope;cursor:pointer}
+.seg{display:flex;gap:6px;background:#F0EFE9;border-radius:14px;padding:4px}.seg button{flex:1;border:0;background:none;border-radius:11px;padding:11px 6px;font:700 13px Manrope;cursor:pointer;color:var(--mut)}.seg button.on{background:var(--ink);color:var(--y)}
+.res{background:var(--ink);color:#fff;border:0}
+.tot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.tot span{color:#B8BBC4;font-size:14px}
+.tot b{font:700 52px Sora;color:var(--y);letter-spacing:-2px}
+.kpi{display:flex;gap:10px;margin:14px 0}.kpi div{flex:1;background:#1F2228;border-radius:12px;padding:10px 12px}.kpi small{color:#8E929C;font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:700}.kpi b{display:block;font:700 20px Sora;margin-top:2px}
+.rows{border-top:1px solid #2D3038;padding-top:10px;font-size:14px;color:#CFD2D9}.rows div{display:flex;justify-content:space-between;padding:4px 0;gap:10px}.rows div span:last-child{color:#fff;font-weight:600}
+.acts{display:flex;gap:10px;margin-top:14px}.acts a,.acts button{flex:1;text-align:center;border:0;border-radius:12px;padding:13px;font:800 14px Manrope;cursor:pointer;text-decoration:none;background:var(--y);color:var(--ink)}.acts a{background:#262A32;color:#fff}
+.hint{color:var(--mut);font-size:13px;line-height:1.5}.err{color:#C2261B;font-weight:600;font-size:14px;margin-top:8px}
+.empty{color:#8E929C;text-align:center;padding:26px 0}
+dialog{border:0;border-radius:18px;padding:22px;width:min(420px,92vw)}dialog::backdrop{background:rgba(10,10,10,.5)}dialog h3{font:700 18px Sora;margin:0 0 10px}
+.row{display:flex;gap:10px;margin-top:16px}.row button{flex:1;border:0;border-radius:12px;padding:13px;font:800 15px Manrope;cursor:pointer;background:#EEEDE6}.row .p{background:var(--y)}
+@media(max-width:520px){.g{grid-template-columns:1fr}.tot b{font-size:44px}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="logo"><i>D</i><div>Dasro Taksi<small id="sub"></small></div></div>
+<div class="hb"><button id="lang">EN</button><button id="set">⚙</button></div></div></header>
+<main>
+ <div class="card"><div class="g">
+  <div class="f w"><label id="lP"></label><input id="pick" autocomplete="off"><button class="loc" id="gps"></button><div class="ac" id="acp"></div></div>
+  <div class="f w"><label id="lD"></label><input id="drop" autocomplete="off"><div class="ac" id="acd"></div></div>
+  <div class="f w"><label id="lTa"></label><div class="seg" id="seg"></div><select id="tariff" hidden></select><div class="hint" id="tHint"></div></div>
+ </div><div class="err" id="err"></div></div>
+ <div class="card res" id="res"></div>
+ <p class="hint" id="foot"></p>
+</main>
+<dialog id="dlg"><h3 id="dt"></h3><p class="hint" id="dh"></p><input id="key" placeholder="AIza…" autocomplete="off"><button id="dtest" style="margin-top:12px;width:100%;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px;font:700 14px Manrope;cursor:pointer"></button><div id="tr" class="hint" style="margin-top:10px;line-height:1.7"></div><div class="row"><button id="dc"></button><button class="p" id="ds"></button></div></dialog>
+
+<script>
+/* ===== PRICE LIST – edit here ===== */
+const CFG={startDay:4.70,startNight:7.80,perKm:1.25,perMin:1.10,minFare:15.00,vat:0.135,vatIncluded:true,dayFrom:6,dayTo:18};
+const S={fi:{sub:"Hintalaskuri",lP:"Noutopaikka",lD:"Määränpää",lDa:"Päivämäärä",lTi:"Kellonaika",lTa:"Taksa",auto:"Auto",sDay:"Päivä 4,70 €",sNight:"Yö/vkl 7,80 €",tHint:"Päivä = ma–pe 6–18. Auto valitsee taksan nykyisen kellonajan mukaan.",gps:"📍 Käytä sijaintiani",ph:"Kirjoita osoite…",
+ tDay:"Päivä · ma–pe 6–18 · aloitusmaksu 4,70 €",tNight:"Yö / viikonloppu · aloitusmaksu 7,80 €",
+ total:"Hinta (sis. ALV 13,5 %)",dist:"Matka",time:"Aika",start:"Aloitusmaksu",km:"Kilometrit",min:"Minuutit",adj:"Minimihinnan korotus",vat:"josta ALV 13,5 %",
+ maps:"Avaa Google Mapsissa",copy:"Kopioi viesti",copied:"Kopioitu ✓",empty:"Valitse noutopaikka ja määränpää.",
+ foot:"Matka ja aika Google Mapsista (liikenne huomioitu). Hinnat sisältävät ALV 13,5 %. Hinta on arvio; taksamittari ratkaisee lopullisen hinnan.",
+ st:"Google API -avain",sh:"Liitä Google Maps -avain (Places API New, Routes API, Geocoding API). Se tallennetaan vain tähän laitteeseen.",cancel:"Peruuta",save:"Tallenna",
+ nokey:"Lisää ensin Google API -avain (⚙).",fail:"Reittiä ei löytynyt.",searching:"Haetaan…",noresults:"Ei tuloksia.",neterr:"Verkkovirhe – tarkista yhteys ja API-avain.",locating:"📍 Haetaan sijaintia…",locDenied:"Sijainti estetty. Salli sijainti selaimen asetuksista tälle sivulle.",locUnavail:"Sijaintia ei saatu. Kokeile ulkona tai kirjoita osoite.",locTimeout:"Sijainnin haku aikakatkaistiin. Yritä uudelleen.",locInsecure:"Sijainti toimii vain https-osoitteessa (ei tiedostona).",test:"Testaa avain",pick:"Valitse osoite ehdotuksista.",
+ msg:(a,b,km,m,p)=>`Dasro Taksi hinta-arvio\n${a} → ${b}\n${km} km, noin ${m} min\nHinta: ${p}${CFG.vatIncluded?" (sis. ALV)":""}`},
+en:{sub:"Price calculator",lP:"Pick-up",lD:"Destination",lDa:"Date",lTi:"Time",lTa:"Tariff",auto:"Auto",sDay:"Day €4.70",sNight:"Night/wknd €7.80",tHint:"Day = Mon–Fri 6–18. Auto picks the tariff from the current time.",gps:"📍 Use my location",ph:"Type an address…",
+ tDay:"Day · Mon–Fri 6–18 · starting fee €4.70",tNight:"Night / weekend · starting fee €7.80",
+ total:"Price (incl. 13.5% VAT)",dist:"Distance",time:"Time",start:"Starting fee",km:"Kilometres",min:"Minutes",adj:"Minimum fare adjustment",vat:"of which VAT 13.5%",
+ maps:"Open in Google Maps",copy:"Copy message",copied:"Copied ✓",empty:"Choose pick-up and destination.",
+ foot:"Distance and time from Google Maps (traffic included). Prices include 13.5% VAT. The price is an estimate; the taximeter decides the final fare.",
+ st:"Google API key",sh:"Paste your Google Maps key (Places API New, Routes API, Geocoding API). It is stored only on this device.",cancel:"Cancel",save:"Save",
+ nokey:"Add your Google API key first (⚙).",fail:"Route not found.",searching:"Searching…",noresults:"No results.",neterr:"Network error – check connection and API key.",locating:"📍 Locating…",locDenied:"Location blocked. Allow location for this site in your browser settings.",locUnavail:"Could not get location. Try outdoors or type the address.",locTimeout:"Location timed out. Try again.",locInsecure:"Location only works on an https address (not as a local file).",test:"Test key",pick:"Pick an address from the suggestions.",
+ msg:(a,b,km,m,p)=>`Dasro Taksi price estimate\n${a} → ${b}\n${km} km, about ${m} min\nPrice: ${p}${CFG.vatIncluded?" (incl. VAT)":""}`}};
+let L="fi",KEY="",HERE=null,P=null,D=null,manual=false,out=null;
+try{KEY=localStorage.getItem("gk")||""}catch(e){}
+const $=id=>document.getElementById(id),t=k=>S[L][k];
+const eur=n=>n.toLocaleString(L==="fi"?"fi-FI":"en-GB",{style:"currency",currency:"EUR"});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function texts(){
+ ["sub","lP","lD","lTa","gps","foot"].forEach(k=>$(k).textContent=t(k==="foot"?"foot":k));
+ $("pick").placeholder=$("drop").placeholder=t("ph");$("tHint").textContent=t("tHint");$("lang").textContent=L==="fi"?"EN":"FI";
+ const v=$("tariff").value||"day";$("tariff").innerHTML=`<option value="day">${t("tDay")}</option><option value="night">${t("tNight")}</option>`;$("tariff").value=v;
+ $("dt").textContent=t("st");$("dh").textContent=t("sh");$("dc").textContent=t("cancel");$("ds").textContent=t("save");$("dtest").textContent=t("test");
+ document.documentElement.lang=L;calc(true);
+}
+$("lang").onclick=()=>{L=L==="fi"?"en":"fi";texts()};
+$("set").onclick=()=>{$("key").value=KEY;$("dlg").showModal()};
+$("dc").onclick=()=>$("dlg").close();
+$("ds").onclick=()=>{KEY=$("key").value.trim();try{localStorage.setItem("gk",KEY)}catch(e){}$("dlg").close();$("err").textContent=""};
+
+function segs(){
+ const cur=$("tariff").value,nm=cur==="day"?t("sDay"):t("sNight");
+ $("seg").innerHTML=[["auto",t("auto")+(manual?"":" · "+nm)],["day",t("sDay")],["night",t("sNight")]].map(([k,l])=>`<button data-k="${k}" class="${(k==="auto"?!manual:manual&&cur===k)?"on":""}">${l}</button>`).join("");
+}
+$("seg").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;if(k==="auto"){manual=false;autoTariff()}else{manual=true;$("tariff").value=k}calc(true)};
+function autoTariff(){
+ const dt=new Date(),wd=dt.getDay(),h=dt.getHours()+dt.getMinutes()/60;
+ $("tariff").value=(wd>=1&&wd<=5&&h>=CFG.dayFrom&&h<CFG.dayTo)?"day":"night";
+}
+$("tariff").onchange=()=>{manual=true;calc(true)};
+
+/* Google Places (New) autocomplete */
+function auto(inp,box,set){
+ let tm,n=0;
+ const show=h=>{box.innerHTML=h;box.style.display="block"};
+ inp.addEventListener("input",()=>{
+  set(null);clearTimeout(tm);const q=inp.value.trim();
+  if(q.length<2){box.style.display="none";return}
+  if(!KEY){show(`<div style="color:#C2261B">${esc(t("nokey"))}</div>`);return}
+  const my=++n;
+  tm=setTimeout(async()=>{
+   show(`<div style="color:#8E929C">${t("searching")}</div>`);
+   try{
+    const body={input:q,includedRegionCodes:["fi"],languageCode:L};
+    if(HERE)body.locationBias={circle:{center:{latitude:HERE.lat,longitude:HERE.lon},radius:50000}};
+    const r=await fetch("https://places.googleapis.com/v1/places:autocomplete",{method:"POST",headers:{"Content-Type":"application/json","X-Goog-Api-Key":KEY},body:JSON.stringify(body)});
+    const j=await r.json();if(my!==n)return;
+    if(j.error){show(`<div style="color:#C2261B">${esc(j.error.message)}</div>`);return}
+    const items=(j.suggestions||[]).filter(x=>x.placePrediction);
+    if(!items.length){show(`<div style="color:#8E929C">${t("noresults")}</div>`);return}
+    box.innerHTML="";
+    items.forEach(x=>{const d=document.createElement("div");d.textContent=x.placePrediction.text.text;
+     d.onclick=()=>{inp.value=d.textContent;set({pid:x.placePrediction.placeId,name:d.textContent});box.style.display="none"};box.appendChild(d)});
+    box.style.display="block";
+   }catch(e){show(`<div style="color:#C2261B">${esc(t("neterr"))}</div>`)}
+  },250);
+ });
+ document.addEventListener("click",e=>{if(!box.contains(e.target)&&e.target!==inp)box.style.display="none"});
+}
+auto($("pick"),$("acp"),v=>{P=v;calc()});auto($("drop"),$("acd"),v=>{D=v;calc()});
+
+$("gps").onclick=()=>{
+ const err=m=>{$("err").textContent=m},done=()=>{$("gps").textContent=t("gps")};
+ if(!window.isSecureContext)return err(t("locInsecure"));
+ if(!navigator.geolocation)return err(t("locUnavail"));
+ $("err").textContent="";$("gps").textContent=t("locating");
+ navigator.geolocation.getCurrentPosition(async p=>{
+  const lat=p.coords.latitude,lon=p.coords.longitude;let name=lat.toFixed(5)+", "+lon.toFixed(5);
+  HERE={lat,lon};
+  if(KEY)try{const r=await fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lon}&language=${L}&key=${KEY}`);const j=await r.json();if(j.results?.[0])name=j.results[0].formatted_address}catch(e){}
+  $("pick").value=name;P={lat,lon,name};done();calc();
+ },e=>{done();err(e.code===1?t("locDenied"):e.code===3?t("locTimeout"):t("locUnavail"))},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+};
+$("dtest").onclick=async()=>{
+ const k=$("key").value.trim(),o=$("tr");o.innerHTML="";
+ const line=(n,ok,m)=>{o.innerHTML+=`<div>${ok?"✅":"❌"} <b>${n}</b>${m?" – "+esc(m):""}</div>`};
+ const H={"Content-Type":"application/json","X-Goog-Api-Key":k};
+ try{const j=await(await fetch("https://places.googleapis.com/v1/places:autocomplete",{method:"POST",headers:H,body:JSON.stringify({input:"Vaasa tori",includedRegionCodes:["fi"]})})).json();
+  const ok=(j.suggestions||[]).length>0;line("Places API (New)",ok,ok?"":(j.error?.message||"no results"))}catch(e){line("Places API (New)",false,String(e))}
+ try{const j=await(await fetch("https://routes.googleapis.com/directions/v2:computeRoutes",{method:"POST",headers:{...H,"X-Goog-FieldMask":"routes.distanceMeters"},body:JSON.stringify({origin:{location:{latLng:{latitude:63.0951,longitude:21.6165}}},destination:{location:{latLng:{latitude:63.1,longitude:21.7}}},travelMode:"DRIVE"})})).json();
+  const ok=!!j.routes?.[0];line("Routes API",ok,ok?"":(j.error?.message||"no route"))}catch(e){line("Routes API",false,String(e))}
+ try{const j=await(await fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=63.0951,21.6165&key=${k}`)).json();
+  const ok=j.status==="OK";line("Geocoding API",ok,ok?"":(j.error_message||j.status))}catch(e){line("Geocoding API",false,String(e))}
+};
+/* Google Routes API */
+let seq=0;
+async function calc(redraw){
+ const my=++seq;
+ if(!P||!D){out=null;draw();return}
+ if(!KEY){$("err").textContent=t("nokey");return}
+ if(redraw&&out&&out.P===P&&out.D===D){draw();return}
+ $("err").textContent="";
+ const wp=v=>v.pid?{placeId:v.pid}:{location:{latLng:{latitude:v.lat,longitude:v.lon}}};
+ const body={origin:wp(P),destination:wp(D),travelMode:"DRIVE",routingPreference:"TRAFFIC_AWARE",languageCode:L,units:"METRIC"};
+  try{
+  const r=await fetch("https://routes.googleapis.com/directions/v2:computeRoutes",{method:"POST",headers:{"Content-Type":"application/json","X-Goog-Api-Key":KEY,"X-Goog-FieldMask":"routes.distanceMeters,routes.duration"},body:JSON.stringify(body)});
+  const j=await r.json();if(my!==seq)return;
+  const x=j.routes?.[0];
+  if(!x){$("err").textContent=j.error?.message||t("fail");out=null;draw();return}
+  out={P,D,km:x.distanceMeters/1000,min:parseInt(x.duration)/60};
+ }catch(e){$("err").textContent=t("fail");out=null}
+ draw();
+}
+function draw(){
+ if(!manual)autoTariff();
+ segs();
+ const el=$("res");
+ if(!out){el.innerHTML=`<div class="empty">${t("empty")}</div>`;return}
+ const start=$("tariff").value==="day"?CFG.startDay:CFG.startNight,kmC=out.km*CFG.perKm,mnC=out.min*CFG.perMin;
+ let sum=start+kmC+mnC,adj=0;if(sum<CFG.minFare){adj=CFG.minFare-sum;sum=CFG.minFare}
+ const vat=sum*CFG.vat/(1+CFG.vat),km=out.km.toFixed(1).replace(".",L==="fi"?",":"."),m=Math.round(out.min);
+ const mapsUrl="https://www.google.com/maps/dir/?api=1&travelmode=driving&origin="+encodeURIComponent(P.pid||P.lat?P.name:"")+"&destination="+encodeURIComponent(D.name)+(P.pid?"&origin_place_id="+P.pid:"")+(D.pid?"&destination_place_id="+D.pid:"");
+ el.innerHTML=`<div class="tot"><span>${t("total")}</span><b>${eur(sum)}</b></div>
+ <div class="kpi"><div><small>${t("dist")}</small><b>${km} km</b></div><div><small>${t("time")}</small><b>${m} min</b></div></div>
+ <div class="rows"><div><span>${t("start")}</span><span>${eur(start)}</span></div><div><span>${t("km")} ${km} × ${eur(CFG.perKm)}</span><span>${eur(kmC)}</span></div><div><span>${t("min")} ${m} × ${eur(CFG.perMin)}</span><span>${eur(mnC)}</span></div>${adj>0?`<div><span>${t("adj")}</span><span>${eur(adj)}</span></div>`:""}${CFG.vatIncluded?`<div><span>${t("vat")}</span><span>${eur(vat)}</span></div>`:""}</div>
+ <div class="acts"><a target="_blank" rel="noopener" href="${esc(mapsUrl)}">${t("maps")}</a><button id="cp">${t("copy")}</button></div>`;
+ $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(t("msg")(P.name,D.name,km,m,eur(sum)));$("cp").textContent=t("copied")}catch(e){}};
+}
+autoTariff();texts();if(!KEY)$("set").click();
+</script>
+</body>
+</html>
